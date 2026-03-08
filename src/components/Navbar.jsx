@@ -1,46 +1,33 @@
-import React from "react";
-import { NavLink, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import "./Navbar.css";
+import logo from "../assets/logo.png";
 
-const Navbar = () => {
-  const navigate = useNavigate();
-
-  const handleLogout = () => {
-    localStorage.removeItem("academy_email");
-    navigate("/");
-  };
-
+export default function Navbar() {
   return (
     <nav className="navbar">
-      <h3 className="logo">Al Mustafa Academy</h3>
 
+      {/* LEFT LOGO */}
+      <div className="logo">
+        <img src={logo} alt="Al Mustafa Academy" />
+      </div>
+
+      {/* CENTER LINKS */}
       <ul className="nav-links">
-        <li>
-          <NavLink to="/home" className={({ isActive }) => isActive ? "active" : ""}>
-            Home
-          </NavLink>
-        </li>
-
-        <li>
-          <NavLink to="/admission" className={({ isActive }) => isActive ? "active" : ""}>
-            Admission
-          </NavLink>
-        </li>
-
-        <li>
-          <NavLink to="/login" className={({ isActive }) => isActive ? "active" : ""}>
-            Login
-          </NavLink>
-        </li>
-
-        <li>
-          <button onClick={handleLogout} className="logout-btn">
-            Exit
-          </button>
-        </li>
+        <li><Link to="/home">Home</Link></li>
+        <li><Link to="/about">About Us</Link></li>
+        <li><Link to="/courses">Courses</Link></li>
+        <li><Link to="/admission">Registration</Link></li>
+        <li><Link to="/contact">Contact Us</Link></li>
+        <li><Link to="/privacy">Privacy</Link></li>
       </ul>
+
+      {/* RIGHT BUTTON */}
+      <div className="nav-right">
+        <Link to="/login" className="login-btn">
+          Student Login
+        </Link>
+      </div>
+
     </nav>
   );
-};
-
-export default Navbar;
+}

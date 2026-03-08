@@ -1,34 +1,81 @@
-import React, { useState } from "react";
+import { useState } from "react";
+import api from "../../utils/api";
 import { useNavigate } from "react-router-dom";
 
 const AdminLogin = () => {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
   const navigate = useNavigate();
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
-    // TEMP (later backend auth)
-    if (email === "admin@almustafa.com" && password === "admin123") {
-      localStorage.setItem("admin_auth", "true");
-      navigate("/admin/admissions");
-    } else {
-      alert("Invalid admin credentials");
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    setError("");
+    setLoading(true);
+
+    try {
+      const res = await axios.post(
+        `${import.meta.env.VITE_API_URL}/api/admin/login`,
+        { email, password }
+      );
+
+      // SAVE TOKEN
+      localStorage.setItem("adminToken", res.data.token);
+
+      // REDIRECT
+      navigate("/admin/dashboard");
+    } catch (err) {
+      setError(
+        err.response?.data?.message || "Login failed"
+      );
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <div style={{ padding: 60, maxWidth: 400, margin: "auto" }}>
-      <h2 style={{ color: "#1e7f4f", marginBottom: 20 }}>Admin Login</h2>
+    <div
+      style={{
+        minHeight: "100vh",
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "center",
+        background: "#f5f5f5",
+      }}
+    >
+      <form
+        onSubmit={handleLogin}
+        style={{
+          width: 350,
+          padding: 20,
+          background: "#fff",
+          borderRadius: 6,
+          boxShadow: "0 0 10px rgba(0,0,0,0.1)",
+        }}
+      >
+        <h2 style={{ textAlign: "center", marginBottom: 20 }}>
+          Admin Login
+        </h2>
 
-      <form onSubmit={handleSubmit}>
+        {error && (
+          <p style={{ color: "red", marginBottom: 10 }}>
+            {error}
+          </p>
+        )}
+
         <input
           type="email"
           placeholder="Admin Email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          style={{ width: "100%", padding: 12, marginBottom: 15 }}
+          required
+          style={{
+            width: "100%",
+            padding: 10,
+            marginBottom: 10,
+          }}
         />
 
         <input
@@ -36,19 +83,27 @@ const AdminLogin = () => {
           placeholder="Password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          style={{ width: "100%", padding: 12, marginBottom: 15 }}
+          required
+          style={{
+            width: "100%",
+            padding: 10,
+            marginBottom: 15,
+          }}
         />
 
         <button
+          type="submit"
+          disabled={loading}
           style={{
             width: "100%",
-            padding: 12,
-            background: "#1e7f4f",
+            padding: 10,
+            background: "#163E73",
             color: "#fff",
             border: "none",
+            cursor: "pointer",
           }}
         >
-          Login
+          {loading ? "Logging in..." : "Login"}
         </button>
       </form>
     </div>

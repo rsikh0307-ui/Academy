@@ -1,65 +1,139 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import api from "../../api/axios";
+import AdminLayout from "./AdminLayout";
 
 const Admissions = () => {
+
   const [admissions, setAdmissions] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch("http://localhost:5000/api/admissions")
-      .then((res) => res.json())
-      .then((data) => setAdmissions(data));
+
+    const fetchAdmissions = async () => {
+      try {
+
+        const res = await api.get("/admissions");
+
+        setAdmissions(res.data);
+
+      } catch (err) {
+        console.error("Fetch admissions error", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchAdmissions();
+
   }, []);
 
   const updateStatus = async (id, status) => {
-    await fetch(`http://localhost:5000/api/admissions/${id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ status }),
-    });
+    try {
 
-    setAdmissions((prev) =>
-      prev.map((a) =>
-        a._id === id ? { ...a, status } : a
-      )
-    );
+      await api.patch(`/admissions/${id}`, { status });
+
+      setAdmissions((prev) =>
+        prev.map((a) =>
+          a._id === id ? { ...a, status } : a
+        )
+      );
+
+    } catch (err) {
+      console.error("Update status error", err);
+    }
   };
 
   return (
-    <div style={{ padding: 40 }}>
-      <h2 style={{ color: "#1e7f4f" }}>Admissions</h2>
+    <AdminLayout>
+      <div style={{ padding: 30 }}>
 
-      <table width="100%" cellPadding="10">
-        <thead>
-          <tr style={{ background: "#f4f8f5" }}>
-            <th>Student</th>
-            <th>Course</th>
-            <th>Status</th>
-            <th>Action</th>
-          </tr>
-        </thead>
+        <h1 style={{ marginBottom: 20 }}>
+          Admissions
+        </h1>
 
-        <tbody>
-          {admissions.map((a) => (
-            <tr key={a._id}>
-              <td>{a.studentName}</td>
-              <td>{a.course}</td>
-              <td>{a.status || "Pending"}</td>
-              <td>
-                <button onClick={() => updateStatus(a._id, "Approved")}>
-                  Approve
-                </button>
-                <button
-                  onClick={() => updateStatus(a._id, "Rejected")}
-                  style={{ marginLeft: 10 }}
-                >
-                  Reject
-                </button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+        {loading ? (
+          <p>Loading admissions...</p>
+        ) : (
+          <table
+            width="100%"
+            cellPadding="10"
+            style={{
+              background: "#fff",
+              borderRadius: 8,
+              boxShadow: "0 5px 15px rgba(0,0,0,0.05)",
+            }}
+          >
+            <thead style={{ background: "#f4f8f5" }}>
+              <tr>
+                <th align="left">Student</th>
+                <th align="left">Course</th>
+                <th align="left">Status</th>
+                <th align="left">Action</th>
+              </tr>
+            </thead>
+
+            <tbody>
+
+              {admissions.map((a) => (
+                <tr key={a._id}>
+                  <td>{a.studentName}</td>
+                  <td>{a.course}</td>
+                  <td>{a.status || "Pending"}</td>
+                  <td>
+
+                    <button
+                      onClick={() => updateStatus(a._id, "Approved")}
+                      style={approveBtn}
+                      disabled={a.status === "Approved"}
+                    >
+                      Approve
+                    </button>
+
+                    <button
+                      onClick={() => updateStatus(a._id, "Rejected")}
+                      style={rejectBtn}
+                      disabled={a.status === "Rejected"}
+                    >
+                      Reject
+                    </button>
+
+                  </td>
+                </tr>
+              ))}
+
+              {admissions.length === 0 && (
+                <tr>
+                  <td colSpan="4">No admissions found</td>
+                </tr>
+              )}
+
+            </tbody>
+
+          </table>
+        )}
+
+      </div>
+    </AdminLayout>
   );
+};
+
+const approveBtn = {
+  padding: "6px 12px",
+  background: "#163E73",
+  color: "#fff",
+  border: "none",
+  borderRadius: 4,
+  cursor: "pointer",
+};
+
+const rejectBtn = {
+  padding: "6px 12px",
+  background: "#b91c1c",
+  color: "#fff",
+  border: "none",
+  borderRadius: 4,
+  marginLeft: 8,
+  cursor: "pointer",
 };
 
 export default Admissions;

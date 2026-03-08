@@ -1,17 +1,17 @@
-import { useEffect, useState } from "react"
-import EmailGate from "../pages/Public/EmailGate"
+import { Outlet } from "react-router-dom";
+import Navbar from "./Navbar";
+import Footer from "./Footer";
 
-export default function PublicLayout({ children }) {
-  const [allowed, setAllowed] = useState(false)
+export default function PublicLayout() {
 
-  useEffect(() => {
-    const email = localStorage.getItem("public_email")
-    if (email) setAllowed(true)
-  }, [])
+  return (
+    <>
+      <Navbar />
 
-  if (!allowed) {
-    return <EmailGate onSuccess={() => setAllowed(true)} />
-  }
+      <Outlet />   {/* 🔥 pages yahan render honge */}
 
-  return <>{children}</>
+      <Footer />
+    </>
+  );
+
 }

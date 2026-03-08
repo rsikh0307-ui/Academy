@@ -1,0 +1,24 @@
+:root {
+
+  /* BRAND COLORS */
+  --primary: #0F3B82;
+  --primary-dark: #0a2a5c;
+  --secondary: #F4A300;
+
+  /* UI COLORS */
+  --bg-main: #EAF3FB;
+  --bg-card: #FFFFFF;
+  --text-main: #1E293B;
+
+  /* SHADOW */
+  --shadow-soft: 0 10px 25px rgba(0,0,0,0.06);
+
+}
+
+/* GLOBAL BASE */
+
+body {
+  background: var(--bg-main);
+  color: var(--text-main);
+  font-family: system-ui, sans-serif;
+}

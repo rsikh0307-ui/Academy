@@ -1,0 +1,397 @@
+/* =========================
+   BRAND COLORS (LOGO BASED)
+========================= */
+
+:root {
+  --primary: #0F3B82;
+  --primary-dark: #0a2a5c;
+  --secondary: #F4A300;
+  --bg-light: #EAF3FB;
+  --text-dark: #1E293B;
+  --white: #FFFFFF;
+}
+
+/* ================= GLOBAL ANIMATION ================= */
+
+.fadeUp {
+  animation: fadeUp 0.9s ease forwards;
+}
+
+.fadeScale {
+  animation: fadeScale 0.7s ease forwards;
+}
+
+@keyframes fadeUp {
+  from {
+    opacity:0;
+    transform:translateY(30px);
+  }
+  to {
+    opacity:1;
+    transform:translateY(0);
+  }
+}
+
+@keyframes fadeScale {
+  from {
+    opacity:0;
+    transform:scale(.9);
+  }
+  to {
+    opacity:1;
+    transform:scale(1);
+  }
+}
+
+/* ================= PUBLIC PAGE ================= */
+
+.public-page {
+  padding: 80px 20px;
+  background: var(--bg-light);
+  min-height: calc(100vh - 70px);
+}
+
+.container {
+  max-width: 1000px;
+  margin: auto;
+  background: var(--white);
+  padding: 50px;
+  border-radius: 8px;
+  border-top: 5px solid var(--primary);
+  animation: fadeUp 0.8s ease;
+}
+
+.page-title {
+  color: var(--primary);
+  font-size: 32px;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.section-title {
+  color: var(--primary);
+  font-size: 22px;
+  margin-top: 30px;
+  margin-bottom: 10px;
+}
+
+.page-text {
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--text-dark);
+  margin-bottom: 15px;
+}
+
+/* ================= COURSES ================= */
+
+.course-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+  margin-top: 30px;
+}
+
+.course-card {
+  border: 1px solid #e0e0e0;
+  padding: 25px;
+  border-radius: 6px;
+  background: var(--white);
+  transition: 0.3s ease;
+  animation: fadeScale 0.6s ease;
+}
+
+.course-card:hover {
+  box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+  transform: translateY(-6px);
+}
+
+/* ================= FEES TABLE ================= */
+
+.fee-table-wrapper {
+  margin-top: 30px;
+  overflow-x: auto;
+}
+
+.fee-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.fee-table th,
+.fee-table td {
+  border: 1px solid #ddd;
+  padding: 12px;
+  text-align: center;
+}
+
+.fee-table th {
+  background: var(--primary);
+  color: var(--white);
+}
+
+/* ================= CONTACT ================= */
+
+.contact-form {
+  max-width: 500px;
+  margin: 30px auto 0;
+}
+
+.form-group input,
+.form-group textarea {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ccc;
+}
+
+.submit-btn {
+  width: 100%;
+  background: var(--primary);
+  color: var(--white);
+  padding: 12px;
+  border: none;
+  cursor: pointer;
+  transition: .3s;
+}
+
+.submit-btn:hover {
+  background: var(--primary-dark);
+}
+
+/* ================= HERO ================= */
+
+.hero {
+  background: linear-gradient(
+      rgba(15,59,130,0.9),
+      rgba(15,59,130,0.9)
+    ),
+    url("/hero-bg.jpg");
+  background-size: cover;
+  padding: 100px 20px;
+  color: var(--white);
+  text-align: center;
+  animation: fadeUp 1s ease;
+}
+
+.hero h1 {
+  font-size: 38px;
+}
+
+.hero-btn {
+  background: var(--secondary);
+  color: var(--white);
+  padding: 12px 25px;
+  border-radius: 4px;
+  transition: .3s;
+}
+
+.hero-btn:hover {
+  transform: translateY(-3px);
+}
+
+/* ================= AQL HERO ================= */
+
+.aql-hero {
+  background: var(--bg-light);
+  padding: 80px 20px;
+}
+
+.aql-hero-box {
+  background: var(--white);
+  border-left: 5px solid var(--primary);
+  animation: fadeScale .8s ease;
+}
+
+/* ================= TRUST STRIP ================= */
+
+.aql-strip {
+  background: var(--primary);
+  color: var(--white);
+}
+
+/* ================= CTA ================= */
+
+.aql-cta {
+  background: var(--primary);
+  color: var(--white);
+  text-align:center;
+  padding:70px 20px;
+}
+
+/* ================= TRUST SECTION ================= */
+
+.trust-section {
+  background: var(--bg-light);
+  padding: 80px 20px;
+}
+
+.testimonial-card {
+  background: var(--white);
+  border-left: 5px solid var(--primary);
+}
+
+.stat-box {
+  background: var(--white);
+  transition:.3s;
+}
+
+.stat-box:hover {
+  transform: translateY(-5px);
+}
+
+/* ================= FOOTER ================= */
+
+.footer {
+  background: var(--primary);
+  color: var(--white);
+}
+
+.footer-bottom {
+  background: var(--primary-dark);
+}
+
+/* ================= MOBILE ================= */
+
+@media (max-width:768px) {
+
+  .container {
+    padding: 30px 25px;
+  }
+
+  .hero h1 {
+    font-size: 28px;
+  }
+
+}
+/* ULTRA HERO */
+
+.ultra-hero{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ padding:120px 40px;
+ background:linear-gradient(135deg,#0F3B82,#0a2a5c);
+ color:white;
+}
+
+.ultra-left h1{
+ font-size:42px;
+}
+
+.ultra-left span{
+ color:#F4A300;
+}
+
+.ultra-card{
+ background:rgba(255,255,255,0.15);
+ backdrop-filter:blur(10px);
+ padding:30px;
+ border-radius:12px;
+ animation:float 3s ease-in-out infinite;
+}
+
+@keyframes float{
+ 0%{transform:translateY(0);}
+ 50%{transform:translateY(-10px);}
+ 100%{transform:translateY(0);}
+}
+/* ================= ULTRA HERO SLIDER ================= */
+
+.hero-ultra{
+  background:linear-gradient(135deg,#0F3B82,#0a2a5c);
+  color:white;
+  text-align:center;
+  padding:140px 20px;
+  animation:fadeUp 1s ease;
+}
+
+.hero-ultra h1{
+  font-size:42px;
+}
+
+.hero-ultra p{
+  margin-top:10px;
+  opacity:.9;
+}
+
+/* ================= STATS SECTION ================= */
+
+.stats-ultra{
+  display:flex;
+  justify-content:center;
+  gap:30px;
+  padding:60px 20px;
+  background:#fff;
+}
+
+.stat-card{
+  background:white;
+  padding:25px;
+  border-radius:10px;
+  box-shadow:0 5px 20px rgba(0,0,0,0.08);
+  text-align:center;
+  transition:.3s;
+}
+
+.stat-card:hover{
+  transform:translateY(-5px);
+}
+
+/* ================= COURSES GRID ================= */
+
+.section{
+  padding:90px 20px;
+  text-align:center;
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+  gap:25px;
+  margin-top:40px;
+}
+
+.card{
+  background:white;
+  padding:30px;
+  border-radius:10px;
+  border-top:4px solid var(--primary);
+  transition:.3s;
+}
+
+.card:hover{
+  transform:translateY(-6px);
+  box-shadow:0 8px 25px rgba(0,0,0,0.1);
+}
+
+/* ================= VIP WHY SECTION ================= */
+
+.vip-section{
+  background:var(--bg-light);
+  padding:90px 20px;
+  text-align:center;
+}
+
+.vip-card{
+  background:white;
+  padding:30px;
+  border-radius:10px;
+  border-left:5px solid var(--primary);
+  font-weight:500;
+}
+
+/* ================= CTA ULTRA ================= */
+
+.cta-ultra{
+  background:var(--primary);
+  color:white;
+  text-align:center;
+  padding:80px 20px;
+}
+
+/* ================= PRIVACY SECTION ================= */
+
+.privacy-section{
+  padding:60px 20px;
+  text-align:center;
+  background:white;
+}

@@ -1,46 +1,38 @@
-import React from "react";
-import Navbar from "../../components/Navbar";
+import { useLocation } from "react-router-dom";
 
 const AdmissionSuccess = () => {
+
+  const { state } = useLocation();
+
+  if(!state) return <h2>No Data Found</h2>;
+
   return (
-    <>
-      <Navbar />
 
-      <div
-        style={{
-          minHeight: "calc(100vh - 60px)",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          background: "#f4f8f5",
-        }}
-      >
-        <div
-          style={{
-            background: "#ffffff",
-            padding: "50px",
-            maxWidth: "500px",
-            textAlign: "center",
-            borderTop: "5px solid #1e7f4f",
-            borderRadius: "6px",
-          }}
-        >
-          <h1 style={{ color: "#1e7f4f", marginBottom: 15 }}>
-            Admission Submitted Successfully
-          </h1>
+    <div style={{padding:"40px"}}>
 
-          <p style={{ color: "#555", fontSize: 15 }}>
-            Thank you for applying to Al Mustafa Online Academy.
-            Our team will review your application and contact you shortly.
-          </p>
+      <h1>Student Confirmation</h1>
 
-          <p style={{ marginTop: 20, fontSize: 14 }}>
-            JazakAllahu Khair 🌙
-          </p>
-        </div>
-      </div>
-    </>
+      <p><b>App ID:</b> {state.appId}</p>
+
+      <p><b>First Name:</b> {state.firstName}</p>
+      <p><b>Last Name:</b> {state.lastName}</p>
+      <p><b>Father Name:</b> {state.fatherName}</p>
+
+      <p><b>Email:</b> {state.email}</p>
+      <p><b>Country:</b> {state.country}</p>
+      <p><b>City:</b> {state.city}</p>
+
+      <p><b>Course:</b> {state.course}</p>
+      <p><b>Language:</b> {state.language?.join(", ")}</p>
+
+      <p><b>Class Days:</b> {state.classDays.join(", ")}</p>
+
+      <h3 style={{color:"green"}}>Application Submitted Successfully</h3>
+
+    </div>
+
   );
+
 };
 
 export default AdmissionSuccess;

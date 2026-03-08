@@ -1,158 +1,216 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import api from "../../api/axios";
+import AdminLayout from "./AdminLayout";
 
-export default function AdminLiveClasses() {
+const LiveClasses = () => {
+
   const [classes, setClasses] = useState([]);
+
   const [form, setForm] = useState({
-    course_id: "",
     title: "",
-    start_time: "",
-    duration_minutes: 60,
+    teacher: "",
+    meetingLink: "",
+    scheduledAt: "",
   });
 
-  // 🔹 Event-driven fetch (NO useEffect)
+  const [editingId, setEditingId] = useState(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  // ================= FETCH =================
+
   const fetchClasses = async () => {
-    const res = await api.get("/admin/live-classes");
-    setClasses(res.data);
+    try {
+      const res = await api.get("/live-classes");
+      setClasses(res.data);
+    } catch (err) {
+      console.error(err);
+    }
   };
 
-  const createClass = async () => {
-    await api.post("/admin/live-classes", form);
+  useEffect(() => {
+    fetchClasses();
+  }, []);
+
+  // ================= SUBMIT =================
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    try {
+
+      setSubmitting(true);
+
+      if (editingId) {
+        await api.put(`/live-classes/${editingId}`, form);
+        setEditingId(null);
+      } else {
+        await api.post("/live-classes", form);
+      }
+
+      setForm({
+        title: "",
+        teacher: "",
+        meetingLink: "",
+        scheduledAt: "",
+      });
+
+      fetchClasses();
+
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  // ================= DELETE =================
+
+  const deleteClass = async (id) => {
+
+    if (!window.confirm("Are you sure you want to delete this class?")) {
+      return;
+    }
+
+    try {
+      await api.delete(`/live-classes/${id}`);
+      fetchClasses();
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  // ================= EDIT =================
+
+  const editClass = (c) => {
     setForm({
-      course_id: "",
-      title: "",
-      start_time: "",
-      duration_minutes: 60,
+      title: c.title,
+      teacher: c.teacher,
+      meetingLink: c.meetingLink,
+      scheduledAt: c.scheduledAt.slice(0,16),
     });
-    fetchClasses();
+
+    setEditingId(c._id);
   };
 
-  const endClass = async (id) => {
-    await api.put(`/admin/live-classes/${id}/end`);
-    fetchClasses();
+  // ================= SMART UI =================
+
+  const now = new Date();
+
+  const upcomingClasses = classes.filter(
+    (c) => new Date(c.scheduledAt) >= now
+  );
+
+  const pastClasses = classes.filter(
+    (c) => new Date(c.scheduledAt) < now
+  );
+
+  const cardStyle = {
+    marginBottom: 15,
+    background:"#fff",
+    padding:15,
+    borderRadius:6
   };
 
-  const cancelClass = async (id) => {
-    const reason = prompt("Cancel reason?");
-    if (!reason) return;
-    await api.put(`/admin/live-classes/${id}/cancel`, { reason });
-    fetchClasses();
-  };
-
-  const rescheduleClass = async (id) => {
-    const newTime = prompt("Enter new start time (YYYY-MM-DD HH:mm:ss)");
-    if (!newTime) return;
-    await api.put(`/admin/live-classes/${id}/reschedule`, {
-      start_time: newTime,
-    });
-    fetchClasses();
-  };
+  // ================= UI =================
 
   return (
-    <div className="p-6">
-      <h1 className="text-2xl font-bold mb-4">Live Classes</h1>
+    <AdminLayout>
 
-      <button
-        onClick={fetchClasses}
-        className="mb-4 bg-gray-700 text-white px-4 py-2 rounded"
-      >
-        Load Classes
-      </button>
+      <div style={{ padding: 30 }}>
 
-      <div className="bg-white p-4 rounded shadow mb-6">
-        <h2 className="font-semibold mb-2">Create Live Class</h2>
+        <h1>Live Classes Management</h1>
 
-        <div className="grid grid-cols-4 gap-3">
-          <input
-            placeholder="Course ID"
-            className="border p-2"
-            value={form.course_id}
-            onChange={(e) =>
-              setForm({ ...form, course_id: e.target.value })
-            }
-          />
+        {/* ===== FORM ===== */}
+
+        <form onSubmit={handleSubmit} style={{ marginTop: 20 }}>
+
           <input
             placeholder="Title"
-            className="border p-2"
             value={form.title}
-            onChange={(e) =>
-              setForm({ ...form, title: e.target.value })
-            }
+            onChange={(e)=>setForm({...form,title:e.target.value})}
           />
+
+          <input
+            placeholder="Teacher"
+            value={form.teacher}
+            onChange={(e)=>setForm({...form,teacher:e.target.value})}
+          />
+
+          <input
+            placeholder="Meeting Link"
+            value={form.meetingLink}
+            onChange={(e)=>setForm({...form,meetingLink:e.target.value})}
+          />
+
           <input
             type="datetime-local"
-            className="border p-2"
-            value={form.start_time}
-            onChange={(e) =>
-              setForm({ ...form, start_time: e.target.value })
-            }
+            value={form.scheduledAt}
+            onChange={(e)=>setForm({...form,scheduledAt:e.target.value})}
           />
-          <input
-            type="number"
-            className="border p-2"
-            value={form.duration_minutes}
-            onChange={(e) =>
-              setForm({
-                ...form,
-                duration_minutes: Number(e.target.value),
-              })
-            }
-          />
-        </div>
 
-        <button
-          onClick={createClass}
-          className="mt-3 bg-blue-600 text-white px-4 py-2 rounded"
-        >
-          Create Class
-        </button>
+          <button type="submit" disabled={submitting}>
+            {submitting
+              ? "Saving..."
+              : editingId
+                ? "Update Live Class"
+                : "Create Live Class"}
+          </button>
+
+        </form>
+
+        {/* ===== UPCOMING ===== */}
+
+        <h2 style={{ marginTop: 30 }}>Upcoming Classes</h2>
+
+        {upcomingClasses.length === 0 && <p>No upcoming classes</p>}
+
+        {upcomingClasses.map((c) => (
+
+          <div key={c._id} style={cardStyle}>
+
+            <strong>{c.title}</strong>
+
+            <p>{c.teacher}</p>
+
+            <p>{new Date(c.scheduledAt).toLocaleString()}</p>
+
+            <button onClick={()=>editClass(c)}>Edit</button>
+
+            <button
+              onClick={()=>deleteClass(c._id)}
+              style={{ marginLeft:10 }}
+            >
+              Delete
+            </button>
+
+          </div>
+
+        ))}
+
+        {/* ===== PAST ===== */}
+
+        <h2 style={{ marginTop: 40 }}>Past Classes</h2>
+
+        {pastClasses.length === 0 && <p>No past classes</p>}
+
+        {pastClasses.map((c) => (
+
+          <div key={c._id} style={{...cardStyle, opacity:0.6}}>
+
+            <strong>{c.title}</strong>
+
+            <p>{c.teacher}</p>
+
+            <p>{new Date(c.scheduledAt).toLocaleString()}</p>
+
+          </div>
+
+        ))}
+
       </div>
 
-      <div className="bg-white p-4 rounded shadow">
-        <table className="w-full border">
-          <thead>
-            <tr className="bg-gray-100">
-              <th className="border p-2">Title</th>
-              <th className="border p-2">Course</th>
-              <th className="border p-2">Start</th>
-              <th className="border p-2">Duration</th>
-              <th className="border p-2">Status</th>
-              <th className="border p-2">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {classes.map((cls) => (
-              <tr key={cls.id}>
-                <td className="border p-2">{cls.title}</td>
-                <td className="border p-2">{cls.course_name}</td>
-                <td className="border p-2">{cls.start_time}</td>
-                <td className="border p-2">{cls.duration_minutes} min</td>
-                <td className="border p-2">{cls.status}</td>
-                <td className="border p-2 space-x-2">
-                  <button
-                    onClick={() => rescheduleClass(cls.id)}
-                    className="px-2 py-1 bg-yellow-500 text-white rounded"
-                  >
-                    Reschedule
-                  </button>
-                  <button
-                    onClick={() => endClass(cls.id)}
-                    className="px-2 py-1 bg-green-600 text-white rounded"
-                  >
-                    End
-                  </button>
-                  <button
-                    onClick={() => cancelClass(cls.id)}
-                    className="px-2 py-1 bg-red-600 text-white rounded"
-                  >
-                    Cancel
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
+    </AdminLayout>
   );
-}
+};
+
+export default LiveClasses;

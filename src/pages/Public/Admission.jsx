@@ -1,174 +1,197 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import Navbar from "../../components/Navbar";
-import "./Admission.css";
 
 const Admission = () => {
-  const navigate = useNavigate();
 
-  const [formData, setFormData] = useState({
-    studentName: "",
-    age: "",
-    parentName: "",
-    phone: "",
-    email: "",
-    course: "",
-    time: "",
-    notes: "",
+  // ===== DROPDOWN DATA =====
+
+  const languages = [
+    "URDU","ENGLISH","ARABIC","HINDI","FRENCH","SPANISH","TURKISH","BENGALI"
+  ];
+
+  const courses = [
+    "Qaida",
+    "Basic Quran Reading",
+    "Quran Reading",
+    "Quran with Urdu Translation",
+    "Nazra + Hifz Program",
+    "Hifz Revision",
+    "Tafseer e Quran (Male)",
+    "Tafseer e Quran (Female)",
+    "Seerah e Nabvi",
+    "Adults Quran",
+    "Fiqh for Daily Life"
+  ];
+
+  const professions = [
+    "Student","Teacher","Doctor","Engineer","IT Professional","Business Owner",
+    "Freelancer","Government Employee","Private Job","Housewife","Retired","Other"
+  ];
+
+  const mobileCodes = [
+    "+1","+44","+92","+91","+971","+966","+61","+81","+49","+33","+39","+90","+880","+27"
+  ];
+
+  const days = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+
+  // ===== 24H TIME SLOTS (30 MIN) =====
+
+  const timeSlots = [];
+
+  for(let h=0; h<24; h++){
+    timeSlots.push(`${String(h).padStart(2,"0")}:00`);
+    timeSlots.push(`${String(h).padStart(2,"0")}:30`);
+  }
+
+  // ===== STATE =====
+
+  const [formData,setFormData]=useState({
+    firstName:"",
+    lastName:"",
+    fatherName:"",
+    gender:"",
+    dob:"",
+    email:"",
+    country:"",
+    state:"",
+    city:"",
+    whatsapp:"",
+    mobileCode:"+92",
+    mobile:"",
+    address:"",
+    language:[],
+    course:"",
+    timeRequested:"",
+    profession:"",
+    classDays:[]
   });
 
-  const handleChange = (e) => {
+  const handleChange=(e)=>{
+    setFormData({...formData,[e.target.name]:e.target.value});
+  };
+
+  const handleLanguageChange=(e)=>{
+    const options=[...e.target.selectedOptions].map(o=>o.value);
+    setFormData({...formData,language:options});
+  };
+
+  const handleDayChange=(day)=>{
+    const exists=formData.classDays.includes(day);
+
     setFormData({
       ...formData,
-      [e.target.name]: e.target.value,
+      classDays: exists
+        ? formData.classDays.filter(d=>d!==day)
+        : [...formData.classDays,day]
     });
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  return(
 
-    try {
-      const res = await fetch("http://localhost:5000/api/admissions", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(formData),
-      });
+    <div style={{padding:"30px"}}>
 
-      if (!res.ok) {
-        throw new Error("Admission failed");
-      }
+      <h2>Student Info</h2>
 
-      // ✅ SUCCESS → redirect
-      navigate("/admission-success");
-    } catch (error) {
-      alert("Something went wrong. Please try again.");
-    }
-  };
+      <input name="firstName" placeholder="First Name" onChange={handleChange}/>
+      <input name="lastName" placeholder="Last Name" onChange={handleChange}/>
+      <input name="fatherName" placeholder="Father Name" onChange={handleChange}/>
 
-  return (
-    <>
-      <Navbar />
+      <select name="gender" onChange={handleChange}>
+        <option>Select Gender</option>
+        <option>Male</option>
+        <option>Female</option>
+      </select>
 
-      <div className="admission-page">
-        <div className="admission-container">
-          <h1 className="admission-title">Online Admission Form</h1>
-          <p className="admission-subtitle">
-            Please fill in the form carefully. Our team will contact you after review.
-          </p>
+      <input type="date" name="dob" onChange={handleChange}/>
+      <input name="email" placeholder="Email" onChange={handleChange}/>
 
-          <form className="admission-form" onSubmit={handleSubmit}>
-            {/* STUDENT */}
-            <div className="form-group">
-              <label>Student Full Name</label>
-              <input
-                type="text"
-                name="studentName"
-                value={formData.studentName}
-                onChange={handleChange}
-                required
-              />
-            </div>
+      <h2>Personal Info</h2>
 
-            <div className="form-group">
-              <label>Student Age</label>
-              <input
-                type="number"
-                name="age"
-                value={formData.age}
-                onChange={handleChange}
-                required
-              />
-            </div>
+      <input name="country" placeholder="Country" onChange={handleChange}/>
+      <input name="state" placeholder="State" onChange={handleChange}/>
+      <input name="city" placeholder="City" onChange={handleChange}/>
 
-            {/* PARENT */}
-            <div className="form-group">
-              <label>Parent / Guardian Name</label>
-              <input
-                type="text"
-                name="parentName"
-                value={formData.parentName}
-                onChange={handleChange}
-                required
-              />
-            </div>
+      <input name="whatsapp" placeholder="Whatsapp" onChange={handleChange}/>
 
-            <div className="form-group">
-              <label>Contact Number (WhatsApp)</label>
-              <input
-                type="text"
-                name="phone"
-                value={formData.phone}
-                onChange={handleChange}
-                required
-              />
-            </div>
+      <div style={{display:"flex",gap:"10px"}}>
 
-            {/* EMAIL */}
-            <div className="form-group form-full">
-              <label>Email Address</label>
-              <input
-                type="email"
-                name="email"
-                value={formData.email}
-                onChange={handleChange}
-                required
-              />
-            </div>
+        <select name="mobileCode" onChange={handleChange}>
+          {mobileCodes.map(code=>(
+            <option key={code}>{code}</option>
+          ))}
+        </select>
 
-            {/* COURSE */}
-            <div className="form-group">
-              <label>Course Interested In</label>
-              <select
-                name="course"
-                value={formData.course}
-                onChange={handleChange}
-                required
-              >
-                <option value="">Select course</option>
-                <option>Quran with Tajweed</option>
-                <option>Hifz Program</option>
-                <option>Islamic Studies</option>
-                <option>Arabic Language</option>
-              </select>
-            </div>
+        <input name="mobile" placeholder="Mobile Number" onChange={handleChange}/>
 
-            <div className="form-group">
-              <label>Preferred Class Time</label>
-              <select
-                name="time"
-                value={formData.time}
-                onChange={handleChange}
-                required
-              >
-                <option value="">Select time</option>
-                <option>Morning</option>
-                <option>Afternoon</option>
-                <option>Evening</option>
-              </select>
-            </div>
-
-            {/* NOTES */}
-            <div className="form-group form-full">
-              <label>Additional Notes (Optional)</label>
-              <textarea
-                name="notes"
-                rows="4"
-                value={formData.notes}
-                onChange={handleChange}
-              ></textarea>
-            </div>
-
-            {/* SUBMIT */}
-            <button type="submit" className="submit-btn">
-              Submit Admission
-            </button>
-          </form>
-        </div>
       </div>
-    </>
+
+      <input name="address" placeholder="Address" onChange={handleChange}/>
+
+      <h2>Subject & Timing</h2>
+
+      {/* MULTIPLE LANGUAGE */}
+
+      <select multiple onChange={handleLanguageChange}>
+        {languages.map(l=>(
+          <option key={l}>{l}</option>
+        ))}
+      </select>
+
+      {/* COURSES */}
+
+      <select name="course" onChange={handleChange}>
+        <option>Select Course</option>
+        {courses.map(c=>(
+          <option key={c}>{c}</option>
+        ))}
+      </select>
+
+      {/* TIME SLOTS */}
+
+      <select name="timeRequested" onChange={handleChange}>
+        <option>Select Time</option>
+        {timeSlots.map(t=>(
+          <option key={t}>{t}</option>
+        ))}
+      </select>
+
+      {/* PROFESSION */}
+
+      <select name="profession" onChange={handleChange}>
+        <option>Select Profession</option>
+        {professions.map(p=>(
+          <option key={p}>{p}</option>
+        ))}
+      </select>
+
+      {/* CLASS DAYS */}
+
+      <div style={{marginTop:"20px"}}>
+
+        {days.map(day=>(
+          <label key={day} style={{marginRight:"10px"}}>
+
+            <input
+              type="checkbox"
+              checked={formData.classDays.includes(day)}
+              onChange={()=>handleDayChange(day)}
+            />
+
+            {day}
+
+          </label>
+        ))}
+
+      </div>
+
+      <br/>
+
+      <button>Create</button>
+
+    </div>
+
   );
+
 };
 
 export default Admission;
